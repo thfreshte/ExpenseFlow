@@ -1,0 +1,151 @@
+
+.signup-page {
+  min-height: 100vh;
+  background-color: #0B1428;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.signup-card {
+  width: 100%;
+  max-width: 460px;
+  background-color: #1D2D4A;
+  padding: 35px 40px;
+  border-radius: 20px;
+  border: 1px solid rgba(82, 103, 131, 0.3);
+}
+
+.signup-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.signup-logo h1 {
+  color: #F4EDE0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.signup-heading {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.signup-heading h2 {
+  color: #F4EDE0;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.signup-heading p {
+  color: #526783;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.signup-field {
+  margin-bottom: 17px;
+}
+
+.signup-field label {
+  display: block;
+  color: #D5C2A8;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.signup-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #0B1428;
+  border: 1px solid rgba(82, 103, 131, 0.4);
+  border-radius: 10px;
+  padding: 0 14px;
+  color: #526783;
+}
+
+.signup-input:focus-within {
+  border-color: #FF6B5B;
+}
+
+.signup-input input {
+  width: 100%;
+  padding: 13px 0;
+  background: transparent;
+  outline: none;
+  color: #F4EDE0;
+  font-size: 14px;
+}
+
+.signup-input input::placeholder {
+  color: #526783;
+}
+
+.signup-input button {
+  color: #526783;
+  cursor: pointer;
+}
+
+.signup-button {
+  width: 100%;
+  padding: 14px;
+  background-color: #FF6B5B;
+  color: white;
+  border-radius: 10px;
+  font-weight: 600;
+  margin-top: 8px;
+  transition: 0.3s;
+}
+
+.signup-button:hover {
+  background-color: #E99587;
+}
+
+.signup-footer {
+  text-align: center;
+  color: #526783;
+  font-size: 14px;
+  margin-top: 22px;
+}
+
+.signup-footer a {
+  color: #FF6B5B;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .signup-card {
+    padding: 28px 22px;
+  }
+}
+
+
+.home-button {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 40px;
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #1D2D4A;
+  color: #F4EDE0;
+
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.home-button:hover {
+  background-color: #FF6B5B;
+  color: white;
+  transform: translateY(-2px);
+}

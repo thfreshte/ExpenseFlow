@@ -1,0 +1,189 @@
+
+.transaction-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.transaction-modal {
+  background: #1d2d44;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid #40516a;
+  border-radius: 18px;
+  padding: 28px;
+  color: #f0ebd8;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.transaction-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 25px;
+}
+
+.transaction-modal-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f0ebd8;
+}
+
+.transaction-modal-header p {
+  color: #aab8ca;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.transaction-modal-header button {
+  background: #293d57;
+  border: none;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  color: #f0ebd8;
+  font-size: 18px;
+  transition: 0.2s;
+}
+
+.transaction-modal-header button:hover {
+  background: #ff6b5b;
+  color: white;
+}
+
+.transaction-type {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.transaction-type button {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #40516a;
+  border-radius: 10px;
+  background: #293d57;
+  cursor: pointer;
+  font-weight: 600;
+  color: #aab8ca;
+  transition: 0.2s;
+}
+
+.transaction-type button.active.income {
+  background: rgba(101, 214, 160, 0.12);
+  color: #65d6a0;
+  border-color: #65d6a0;
+}
+
+.transaction-type button.active.expense {
+  background: rgba(255, 107, 91, 0.12);
+  color: #ff8a7d;
+  border-color: #ff6b5b;
+}
+
+.transaction-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.transaction-form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f0ebd8;
+}
+
+.transaction-form-group input,
+.transaction-form-group select,
+.transaction-form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #40516a;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+  color: #f0ebd8;
+  background: #293d57;
+  transition: 0.2s;
+}
+
+.transaction-form-group input::placeholder,
+.transaction-form-group textarea::placeholder {
+  color: #899bb1;
+}
+
+.transaction-form-group input:focus,
+.transaction-form-group select:focus,
+.transaction-form-group textarea:focus {
+  border-color: #ff6b5b;
+  box-shadow: 0 0 0 2px rgba(255, 107, 91, 0.12);
+}
+
+.transaction-form-group select option {
+  background: #1d2d44;
+  color: #f0ebd8;
+}
+
+.transaction-form-group textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.transaction-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.transaction-form-actions button {
+  padding: 11px 17px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+  border: none;
+  transition: 0.2s;
+}
+
+.cancel-btn {
+  background: #293d57;
+  color: #f0ebd8;
+}
+
+.cancel-btn:hover {
+  background: #40516a;
+}
+
+.save-btn {
+  background: #ff6b5b;
+  color: white;
+}
+
+.save-btn:hover {
+  background: #ed594a;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+  .transaction-modal {
+    padding: 20px;
+  }
+
+  .transaction-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .transaction-form-actions button {
+    width: 100%;
+  }
+}

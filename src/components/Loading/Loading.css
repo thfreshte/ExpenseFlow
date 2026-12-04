@@ -1,0 +1,64 @@
+
+.loading-page {
+  min-height: 100vh;
+  width: 100%;
+  background-color: #0B1428;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.loading-logo {
+  width: 100px;
+  height: 100px;
+  background-color: #1D2D4A;
+  border: 1px solid #526783;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  animation: logoPulse 2s ease-in-out infinite;
+}
+
+.loading-content h1 {
+  color: #F4EDE0;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.loading-content p {
+  color: #D5C2A8;
+  font-size: 14px;
+  margin-top: 10px;
+  margin-bottom: 28px;
+}
+
+.loading-icon {
+  animation: loadingSpin 1s linear infinite;
+}
+
+.loading-content span {
+  color: #526783;
+  font-size: 12px;
+  margin-top: 14px;
+}
+
+@keyframes loadingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes logoPulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
