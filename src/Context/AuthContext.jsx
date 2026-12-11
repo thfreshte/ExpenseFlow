@@ -7,31 +7,123 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Read saved users safely
+  const getSavedUsers = () => {
+    try {
+      const users = JSON.parse(
+        localStorage.getItem("users") || "[]"
+      );
+
+      return Array.isArray(users) ? users : [];
+    } catch {
+      return [];
+    }
+  };
+
+  // Save users
+  const saveUsers = (users) => {
+    localStorage.setItem("users", JSON.stringify(users));
+  };
+
+  // Normalize email
+  const normalizeEmail = (email) => {
+    return email.trim().toLowerCase();
+  };
+
+  // Generate unique ID
+  const generateUserId = () => {
+    if (
+      typeof crypto !== "undefined" &&
+      typeof crypto.randomUUID === "function"
+    ) {
+      return crypto.randomUUID();
+    }
+
+    return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  };
+
+  // Load active user
   useEffect(() => {
     try {
       const savedUser = localStorage.getItem("user");
 
       if (savedUser) {
-        setUser(JSON.parse(savedUser));
+        const parsedUser = JSON.parse(savedUser);
+
+        if (!parsedUser.email) {
+          throw new Error("Invalid saved user");
+        }
+
+        const normalizedEmail = normalizeEmail(
+          parsedUser.email
+        );
+
+        const savedUsers = getSavedUsers();
+
+        const userIndex = savedUsers.findIndex(
+          (item) =>
+            item.email &&
+            item.email.toLowerCase() === normalizedEmail
+        );
+
+        let userId;
+
+        if (userIndex !== -1) {
+          const account = savedUsers[userIndex];
+
+          // Always use one consistent ID
+          userId =
+            account.id ||
+            parsedUser.id ||
+            `user-${normalizedEmail}`;
+
+          savedUsers[userIndex] = {
+            ...account,
+            id: userId,
+            email: normalizedEmail,
+          };
+
+          saveUsers(savedUsers);
+        } else {
+          userId =
+            parsedUser.id || `user-${normalizedEmail}`;
+        }
+
+        const userData = {
+          id: userId,
+          name: parsedUser.name,
+          email: normalizedEmail,
+        };
+
+        localStorage.setItem(
+          "user",
+          JSON.stringify(userData)
+        );
+
+        setUser(userData);
       }
     } catch (error) {
       console.error("Loading user failed:", error);
       localStorage.removeItem("user");
+      setUser(null);
     } finally {
       setIsLoading(false);
     }
   }, []);
 
-  // ثبت نام
+  // Sign Up
   const signUp = (name, email, password) => {
-    const savedUsers = JSON.parse(
-      localStorage.getItem("users") || "[]"
-    );
+    if (!name.trim() || !email.trim() || !password) {
+      return false;
+    }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const savedUsers = getSavedUsers();
+    const normalizedEmail = normalizeEmail(email);
 
     const existingUser = savedUsers.find(
-      (item) => item.email.toLowerCase() === normalizedEmail
+      (item) =>
+        item.email &&
+        item.email.toLowerCase() === normalizedEmail
     );
 
     if (existingUser) {
@@ -39,16 +131,17 @@ export function AuthProvider({ children }) {
     }
 
     const newUser = {
+      id: generateUserId(),
       name: name.trim(),
       email: normalizedEmail,
       password,
     };
 
     savedUsers.push(newUser);
-
-    localStorage.setItem("users", JSON.stringify(savedUsers));
+    saveUsers(savedUsers);
 
     const userData = {
+      id: newUser.id,
       name: newUser.name,
       email: newUser.email,
     };
@@ -59,27 +152,36 @@ export function AuthProvider({ children }) {
     return true;
   };
 
-  // ورود
+  // Sign In
   const signIn = (email, password) => {
-    const savedUsers = JSON.parse(
-      localStorage.getItem("users") || "[]"
-    );
+    const savedUsers = getSavedUsers();
+    const normalizedEmail = normalizeEmail(email);
 
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const foundUser = savedUsers.find(
+    const userIndex = savedUsers.findIndex(
       (item) =>
+        item.email &&
         item.email.toLowerCase() === normalizedEmail &&
         item.password === password
     );
 
-    if (!foundUser) {
+    if (userIndex === -1) {
       return false;
     }
 
+    const foundUser = savedUsers[userIndex];
+
+    // Keep the existing ID or create a stable one
+    if (!foundUser.id) {
+      foundUser.id = `user-${normalizedEmail}`;
+    }
+
+    savedUsers[userIndex] = foundUser;
+    saveUsers(savedUsers);
+
     const userData = {
+      id: foundUser.id,
       name: foundUser.name,
-      email: foundUser.email,
+      email: normalizedEmail,
     };
 
     localStorage.setItem("user", JSON.stringify(userData));
@@ -88,7 +190,7 @@ export function AuthProvider({ children }) {
     return true;
   };
 
-  // خروج
+  // Sign Out
   const signOut = () => {
     localStorage.removeItem("user");
     setUser(null);

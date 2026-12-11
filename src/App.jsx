@@ -1,6 +1,7 @@
 
 import { Routes, Route, Navigate } from "react-router-dom";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
+import { useSelector } from "react-redux";
 
 import { AuthContext } from "./context/AuthContext";
 
@@ -18,6 +19,15 @@ import Loading from "./components/Loading/Loading";
 
 function App() {
   const { isLoading } = useContext(AuthContext);
+
+  const theme = useSelector((state) => state.ui.theme);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle(
+      "light-theme",
+      theme === "light"
+    );
+  }, [theme]);
 
   if (isLoading) {
     return <Loading />;

@@ -1,13 +1,42 @@
+
 @import "tailwindcss";
 
+/* Theme colors */
 @theme {
-  --color-background: #0B1428;
-  --color-navy: #14213D;
-  --color-surface: #1D2D4A;
-  --color-cream: #F4EDE0;
-  --color-coral: #FF6B5B;
-  --color-soft-coral: #E99587;
-  --color-muted-blue: #526783;
-  --color-sage: #8DA394;
-  --color-beige: #D5C2A8;
+  --color-background: var(--app-background);
+  --color-navy: var(--app-navy);
+  --color-surface: var(--app-surface);
+  --color-cream: var(--app-cream);
+  --color-coral: var(--app-coral);
+  --color-soft-coral: var(--app-soft-coral);
+  --color-muted-blue: var(--app-muted-blue);
+  --color-sage: var(--app-sage);
+  --color-beige: var(--app-beige);
 }
+
+/* Dark Theme - Default */
+:root {
+  --app-background: #0B1428;
+  --app-navy: #14213D;
+  --app-surface: #1D2D4A;
+  --app-cream: #F4EDE0;
+  --app-coral: #FF6B5B;
+  --app-soft-coral: #E99587;
+  --app-muted-blue: #526783;
+  --app-sage: #8DA394;
+  --app-beige: #D5C2A8;
+}
+
+
+:root.light-theme {
+  --app-background: #EAF4FF;
+  --app-navy: #D6E9FA;
+  --app-surface: #FFFFFF;
+  --app-cream: #14213D;
+  --app-coral: #397DB8;
+  --app-soft-coral: #5B9BD5;
+  --app-muted-blue: #7895B2;
+  --app-sage: #7297A8;
+  --app-beige: #B8D0E5;
+}
+

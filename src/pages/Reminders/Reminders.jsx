@@ -10,6 +10,8 @@ import {
   AlertTriangle,
   AlertCircle,
   CheckCircle,
+  CircleCheck,
+  Wallet,
 } from "lucide-react";
 
 import { ExpenseContext } from "../../context/ExpenseContext";
@@ -17,8 +19,13 @@ import Sidebar from "../../components/Sidebar/Sidebar";
 import Header from "../../components/header/header";
 
 function Reminders() {
-  const { reminders, addReminder, deleteReminder } =
-    useContext(ExpenseContext);
+  const {
+    reminders,
+    addReminder,
+    deleteReminder,
+    markReminderPaid,
+    wallets,
+  } = useContext(ExpenseContext);
 
   const [showForm, setShowForm] = useState(false);
 
@@ -27,31 +34,16 @@ function Reminders() {
   const [frequency, setFrequency] = useState("Monthly");
   const [dueDate, setDueDate] = useState("");
   const [description, setDescription] = useState("");
+  const [walletId, setWalletId] = useState("");
 
   const formatMoney = (value) =>
     Number(value).toLocaleString("en-US");
 
   const getDateStatus = (date) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const difference = getDateDifference(date);
 
-    const due = new Date(`${date}T00:00:00`);
-
-    const difference = Math.ceil(
-      (due - today) / (1000 * 60 * 60 * 24)
-    );
-
-    if (difference < 0) {
-      return "Overdue";
-    }
-
-    if (difference === 0) {
-      return "Due Today";
-    }
-
-    if (difference <= 3) {
-      return `${difference} days left`;
-    }
+    if (difference < 0) return "Overdue";
+    if (difference === 0) return "Due Today";
 
     return `${difference} days left`;
   };
@@ -74,7 +66,8 @@ function Reminders() {
       !title.trim() ||
       !amount ||
       Number(amount) <= 0 ||
-      !dueDate
+      !dueDate ||
+      !walletId
     ) {
       return;
     }
@@ -85,6 +78,7 @@ function Reminders() {
       frequency,
       dueDate,
       description: description.trim(),
+      walletId: Number(walletId),
     });
 
     setTitle("");
@@ -92,6 +86,7 @@ function Reminders() {
     setFrequency("Monthly");
     setDueDate("");
     setDescription("");
+    setWalletId("");
     setShowForm(false);
   };
 
@@ -105,16 +100,33 @@ function Reminders() {
     }
   };
 
+  const handleMarkAsPaid = (id) => {
+    const confirmed = window.confirm(
+      "Have you completed this payment?"
+    );
+
+    if (confirmed) {
+      markReminderPaid(id);
+    }
+  };
+
+  const getWalletName = (id) => {
+    const wallet = wallets.find(
+      (item) => item.id === Number(id)
+    );
+
+    return wallet ? wallet.name : "Wallet not found";
+  };
+
   const overdueReminders = reminders.filter(
     (reminder) => getDateDifference(reminder.dueDate) < 0
   );
 
-  const upcomingReminders = reminders.filter(
-    (reminder) => {
-      const difference = getDateDifference(reminder.dueDate);
-      return difference >= 0 && difference <= 3;
-    }
-  );
+  const upcomingReminders = reminders.filter((reminder) => {
+    const difference = getDateDifference(reminder.dueDate);
+
+    return difference >= 0 && difference <= 3;
+  });
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -276,6 +288,34 @@ function Reminders() {
                 />
               </div>
 
+              {/* Wallet Selection */}
+              <div className="md:col-span-2">
+                <label className="block text-sm text-muted-blue mb-2">
+                  Payment Wallet
+                </label>
+
+                <select
+                  value={walletId}
+                  onChange={(e) => setWalletId(e.target.value)}
+                  required
+                  className="w-full bg-background border border-muted-blue/20 rounded-lg p-3 text-cream outline-none"
+                >
+                  <option value="">Select a wallet</option>
+
+                  {wallets.map((wallet) => (
+                    <option key={wallet.id} value={wallet.id}>
+                      {wallet.name}
+                    </option>
+                  ))}
+                </select>
+
+                {wallets.length === 0 && (
+                  <p className="text-xs text-red-400 mt-2">
+                    Please create a wallet first.
+                  </p>
+                )}
+              </div>
+
               <div className="md:col-span-2">
                 <label className="block text-sm text-muted-blue mb-2">
                   Description
@@ -301,7 +341,8 @@ function Reminders() {
 
                 <button
                   type="submit"
-                  className="px-5 py-3 rounded-lg bg-coral text-white hover:opacity-90 transition"
+                  disabled={wallets.length === 0}
+                  className="px-5 py-3 rounded-lg bg-coral text-white hover:opacity-90 transition disabled:opacity-50"
                 >
                   Save Reminder
                 </button>
@@ -376,14 +417,34 @@ function Reminders() {
                           <Clock size={14} />
                           {getDateStatus(reminder.dueDate)}
                         </span>
+
+                        <span className="flex items-center gap-1">
+                          <Wallet size={14} />
+                          {getWalletName(reminder.walletId)}
+                        </span>
                       </div>
+
+                      {reminder.lastPaidDate && (
+                        <p className="text-xs text-green-400 mt-2">
+                          Last paid: {reminder.lastPaidDate}
+                        </p>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between lg:justify-end gap-5">
+                  <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3">
                     <p className="text-lg font-bold text-coral">
                       {formatMoney(reminder.amount)}
                     </p>
+
+                    <button
+                      onClick={() => handleMarkAsPaid(reminder.id)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-green-500/10 text-green-400 hover:bg-green-500/20 transition text-sm"
+                      title="Mark as Paid"
+                    >
+                      <CircleCheck size={18} />
+                      Mark as Paid
+                    </button>
 
                     <button
                       onClick={() => handleDelete(reminder.id)}
