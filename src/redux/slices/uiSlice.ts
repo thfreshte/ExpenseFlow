@@ -1,11 +1,17 @@
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-import { createSlice } from "@reduxjs/toolkit";
+type Theme = "dark" | "light";
 
-const savedTheme = localStorage.getItem("theme") || "dark";
+interface UIState {
+  isSidebarOpen: boolean;
+  theme: Theme;
+}
 
-const initialState = {
+const savedTheme = localStorage.getItem("theme") as Theme | null;
+
+const initialState: UIState = {
   isSidebarOpen: true,
-  theme: savedTheme,
+  theme: savedTheme === "light" ? "light" : "dark",
 };
 
 const uiSlice = createSlice({
@@ -17,7 +23,7 @@ const uiSlice = createSlice({
       state.isSidebarOpen = !state.isSidebarOpen;
     },
 
-    setSidebarOpen: (state, action) => {
+    setSidebarOpen: (state, action: PayloadAction<boolean>) => {
       state.isSidebarOpen = action.payload;
     },
 
@@ -26,7 +32,7 @@ const uiSlice = createSlice({
       localStorage.setItem("theme", state.theme);
     },
 
-    setTheme: (state, action) => {
+    setTheme: (state, action: PayloadAction<Theme>) => {
       state.theme = action.payload;
       localStorage.setItem("theme", state.theme);
     },

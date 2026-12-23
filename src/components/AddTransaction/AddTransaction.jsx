@@ -1,6 +1,9 @@
 
 import { useContext, useState, useEffect } from "react";
+
 import { ExpenseContext } from "../../context/ExpenseContext";
+import { AuthContext } from "../../context/AuthContext";
+import LoginRequired from "../LoginRequired/LoginRequired";
 
 function AddTransaction({ editingTransaction, setEditingTransaction }) {
   const {
@@ -9,11 +12,15 @@ function AddTransaction({ editingTransaction, setEditingTransaction }) {
     categories,
   } = useContext(ExpenseContext);
 
+  const { isAuthenticated } = useContext(AuthContext);
+
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
   const [type, setType] = useState("Expense");
   const [date, setDate] = useState("");
+
+  const [showLoginRequired, setShowLoginRequired] = useState(false);
 
   const filteredCategories = categories.filter(
     (item) => item.type === type
@@ -54,6 +61,12 @@ function AddTransaction({ editingTransaction, setEditingTransaction }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    // Check login status
+    if (!isAuthenticated) {
+      setShowLoginRequired(true);
+      return;
+    }
+
     if (!category) return;
 
     const transactionData = {
@@ -75,6 +88,11 @@ function AddTransaction({ editingTransaction, setEditingTransaction }) {
 
     resetForm();
   };
+
+  // Show login warning
+  if (showLoginRequired) {
+    return <LoginRequired />;
+  }
 
   return (
     <div className="bg-surface p-6 rounded-xl border border-muted-blue/20 mt-8">

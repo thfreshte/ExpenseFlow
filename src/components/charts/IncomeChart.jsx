@@ -56,19 +56,30 @@ function IncomeChart() {
     .map((key) => monthlyData[key]);
 
   return (
-    <div className="bg-surface p-6 rounded-xl border border-muted-blue/20">
-      <h2 className="text-lg font-semibold text-cream mb-5">
+    <div className="w-full min-w-0 overflow-hidden bg-surface p-4 sm:p-6 rounded-xl border border-muted-blue/20">
+
+      <h2 className="text-base sm:text-lg font-semibold text-cream mb-4 sm:mb-5">
         Income vs Expenses
       </h2>
 
-      <div className="w-full h-72">
+      <div className="w-full min-w-0 h-72 sm:h-80">
         {data.length === 0 ? (
-          <p className="text-cream text-center pt-20">
-            No transaction data yet
-          </p>
+          <div className="h-full flex items-center justify-center">
+            <p className="text-sm text-muted-blue text-center">
+              No transaction data yet
+            </p>
+          </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data}>
+            <LineChart
+              data={data}
+              margin={{
+                top: 10,
+                right: 10,
+                left: -15,
+                bottom: 5,
+              }}
+            >
               <CartesianGrid
                 stroke="#526783"
                 strokeDasharray="3 3"
@@ -77,12 +88,39 @@ function IncomeChart() {
               <XAxis
                 dataKey="month"
                 stroke="#D5C2A8"
+                tick={{ fontSize: 10 }}
+                interval="preserveStartEnd"
+                minTickGap={20}
               />
 
-              <YAxis stroke="#D5C2A8" />
+              <YAxis
+                stroke="#D5C2A8"
+                tick={{ fontSize: 10 }}
+                width={55}
+              />
 
-              <Tooltip />
-              <Legend />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "#1D2D4A",
+                  border: "1px solid #526783",
+                  borderRadius: "10px",
+                  color: "#F4EDE0",
+                  fontSize: "12px",
+                }}
+                labelStyle={{
+                  color: "#F4EDE0",
+                  marginBottom: "5px",
+                }}
+              />
+
+              <Legend
+                verticalAlign="bottom"
+                align="center"
+                wrapperStyle={{
+                  fontSize: "12px",
+                  paddingTop: "12px",
+                }}
+              />
 
               <Line
                 type="monotone"
@@ -90,7 +128,8 @@ function IncomeChart() {
                 name="Income"
                 stroke="#8DA394"
                 strokeWidth={3}
-                dot={{ r: 4 }}
+                dot={{ r: 3 }}
+                activeDot={{ r: 6 }}
               />
 
               <Line
@@ -99,7 +138,8 @@ function IncomeChart() {
                 name="Expenses"
                 stroke="#FF6B5B"
                 strokeWidth={3}
-                dot={{ r: 4 }}
+                dot={{ r: 3 }}
+                activeDot={{ r: 6 }}
               />
             </LineChart>
           </ResponsiveContainer>

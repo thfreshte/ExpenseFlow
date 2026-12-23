@@ -1,16 +1,131 @@
 
 import {
   createContext,
+  createElement,
   useState,
   useEffect,
   useContext,
+  type ReactNode,
 } from "react";
 
 import { AuthContext } from "./AuthContext";
 
-export const ExpenseContext = createContext();
+// Types
+type ID = number | string;
+type Frequency = "Weekly" | "Monthly" | "Yearly";
+type TransactionType = "Income" | "Expense";
 
-const defaultCategories = [
+interface Transaction {
+  id: ID;
+  title: string;
+  amount: number | string;
+  category: string;
+  type: TransactionType;
+  date: string;
+  walletId: ID;
+  [key: string]: unknown;
+}
+
+interface Category {
+  id: ID;
+  name: string;
+  type: TransactionType;
+}
+
+interface Wallet {
+  id: ID;
+  name: string;
+  type: string;
+  initialBalance: number;
+}
+
+interface Transfer {
+  id: ID;
+  fromWalletId: ID;
+  toWalletId: ID;
+  amount: number | string;
+  [key: string]: unknown;
+}
+
+interface Reminder {
+  id: ID;
+  title: string;
+  amount: number | string;
+  frequency: Frequency;
+  dueDate: string;
+  walletId: ID;
+  lastPaidDate?: string;
+  description?: string;
+  [key: string]: unknown;
+}
+
+interface NewWallet {
+  name: string;
+  type: string;
+  initialBalance: number | string;
+}
+
+interface NewCategory {
+  name: string;
+  type: TransactionType;
+}
+
+interface NewReminder {
+  title: string;
+  amount: number | string;
+  frequency: Frequency;
+  dueDate: string;
+  walletId: ID;
+  description?: string;
+}
+
+interface ExpenseData {
+  userId: ID | null;
+  transactions: Transaction[];
+  categories: Category[];
+  wallets: Wallet[];
+  transfers: Transfer[];
+  reminders: Reminder[];
+}
+
+interface ExpenseContextType {
+  transactions: Transaction[];
+  addTransaction: (transaction: Transaction) => boolean;
+  deleteTransaction: (id: ID) => boolean;
+  updateTransaction: (transaction: Transaction) => boolean;
+
+  categories: Category[];
+  addCategory: (category: NewCategory) => boolean;
+  updateCategory: (category: Category) => boolean;
+  deleteCategory: (id: ID) => boolean;
+
+  wallets: Wallet[];
+  addWallet: (wallet: NewWallet) => boolean;
+  updateWallet: (wallet: Wallet) => boolean;
+  deleteWallet: (id: ID) => boolean;
+  getWalletBalance: (walletId: ID) => number;
+
+  transfers: Transfer[];
+  addTransfer: (transfer: Omit<Transfer, "id">) => boolean;
+  deleteTransfer: (id: ID) => boolean;
+
+  reminders: Reminder[];
+  addReminder: (reminder: NewReminder) => boolean;
+  deleteReminder: (id: ID) => boolean;
+  markReminderPaid: (id: ID) => boolean;
+
+  totalIncome: number;
+  totalExpenses: number;
+  totalBalance: number;
+  savings: number;
+}
+
+interface ExpenseProviderProps {
+  children: ReactNode;
+}
+
+// Default data
+const defaultCategories: Category[] = [
   { id: 1, name: "Food", type: "Expense" },
   { id: 2, name: "Transport", type: "Expense" },
   { id: 3, name: "Bills", type: "Expense" },
@@ -19,13 +134,13 @@ const defaultCategories = [
   { id: 6, name: "Other", type: "Expense" },
 ];
 
-const defaultWallets = [
+const defaultWallets: Wallet[] = [
   { id: 1, name: "Bank Account", type: "Bank", initialBalance: 0 },
   { id: 2, name: "Cash Wallet", type: "Cash", initialBalance: 0 },
   { id: 3, name: "Credit Card", type: "Credit Card", initialBalance: 0 },
 ];
 
-const emptyData = {
+const emptyData: ExpenseData = {
   userId: null,
   transactions: [],
   categories: defaultCategories,
@@ -43,7 +158,10 @@ const legacyKeys = [
 ];
 
 // Calculate next reminder date
-const getNextDueDate = (date, frequency) => {
+const getNextDueDate = (
+  date: string,
+  frequency: Frequency
+): string => {
   const currentDate = new Date(`${date}T00:00:00`);
 
   if (Number.isNaN(currentDate.getTime())) return date;
@@ -96,53 +214,66 @@ const getNextDueDate = (date, frequency) => {
 };
 
 // Safely read JSON from localStorage
-const readStorage = (key, fallback) => {
+const readStorage = <T,>(key: string, fallback: T): T => {
   try {
     const saved = localStorage.getItem(key);
-    return saved ? JSON.parse(saved) : fallback;
+    return saved ? (JSON.parse(saved) as T) : fallback;
   } catch (error) {
     console.error(`Reading ${key} failed:`, error);
     return fallback;
   }
 };
 
-export function ExpenseProvider({ children }) {
-  const { user, isLoading } = useContext(AuthContext);
+export const ExpenseContext =
+  createContext<ExpenseContextType | null>(null);
 
-  const [data, setData] = useState(emptyData);
+export function ExpenseProvider({
+  children,
+}: ExpenseProviderProps) {
+  const auth = useContext(AuthContext);
+
+  if (!auth) {
+    throw new Error(
+      "ExpenseProvider must be used inside AuthProvider."
+    );
+  }
+
+  const { user, isLoading } = auth;
+  const currentUserId = user?.id ?? null;
+
+  const [data, setData] = useState<ExpenseData>(emptyData);
 
   // Load the current user's data
   useEffect(() => {
     if (isLoading) return;
 
-    if (!user?.id) {
+    if (!currentUserId) {
       setData(emptyData);
       return;
     }
 
-    const userId = user.id;
+    const userId = currentUserId;
 
-    const getUserKey = (key) =>
+    const getUserKey = (key: string) =>
       `expenseflow_${userId}_${key}`;
 
-    // Migrate old shared data to the first logged-in user
     const migrationKey = "expenseflow_legacy_migrated";
 
-    let migratedData = {};
+    const migratedData: Partial<ExpenseData> = {};
 
     if (!localStorage.getItem(migrationKey)) {
       legacyKeys.forEach((key) => {
-        const oldData = readStorage(key, null);
+        const oldData = readStorage<unknown>(key, null);
 
         if (oldData !== null) {
-          migratedData[key] = oldData;
+          (migratedData as Record<string, unknown>)[key] = oldData;
         }
       });
 
       localStorage.setItem(migrationKey, "true");
     }
 
-    const loadedData = {
+    const loadedData: ExpenseData = {
       userId,
 
       transactions: readStorage(
@@ -172,18 +303,17 @@ export function ExpenseProvider({ children }) {
     };
 
     setData(loadedData);
-  }, [user?.id, isLoading]);
+  }, [currentUserId, isLoading]);
 
   // Save the current user's data
   useEffect(() => {
-    if (isLoading || !user?.id) return;
+    if (isLoading || !currentUserId) return;
 
-    // Prevent saving another user's previous data
-    if (data.userId !== user.id) return;
+    if (data.userId !== currentUserId) return;
 
-    const saveUserData = (key, value) => {
+    const saveUserData = (key: string, value: unknown) => {
       localStorage.setItem(
-        `expenseflow_${user.id}_${key}`,
+        `expenseflow_${currentUserId}_${key}`,
         JSON.stringify(value)
       );
     };
@@ -193,18 +323,29 @@ export function ExpenseProvider({ children }) {
     saveUserData("wallets", data.wallets);
     saveUserData("transfers", data.transfers);
     saveUserData("reminders", data.reminders);
-  }, [data, user?.id, isLoading]);
+  }, [data, currentUserId, isLoading]);
 
   // Only expose data belonging to the logged-in user
   const activeData =
-    user?.id && data.userId === user.id
+    currentUserId && data.userId === currentUserId
       ? data
       : emptyData;
 
+  // Check whether the current user can modify data
+  const canModifyData = (): boolean => {
+    return (
+      !isLoading &&
+      Boolean(currentUserId) &&
+      data.userId === currentUserId
+    );
+  };
+
   // Transactions
-  const addTransaction = (newTransaction) => {
+  const addTransaction = (newTransaction: Transaction): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -214,11 +355,15 @@ export function ExpenseProvider({ children }) {
         ],
       };
     });
+
+    return true;
   };
 
-  const deleteTransaction = (id) => {
+  const deleteTransaction = (id: ID): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -227,11 +372,17 @@ export function ExpenseProvider({ children }) {
         ),
       };
     });
+
+    return true;
   };
 
-  const updateTransaction = (updatedTransaction) => {
+  const updateTransaction = (
+    updatedTransaction: Transaction
+  ): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -242,12 +393,16 @@ export function ExpenseProvider({ children }) {
         ),
       };
     });
+
+    return true;
   };
 
   // Categories
-  const addCategory = (newCategory) => {
+  const addCategory = (newCategory: NewCategory): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -257,11 +412,15 @@ export function ExpenseProvider({ children }) {
         ],
       };
     });
+
+    return true;
   };
 
-  const updateCategory = (updatedCategory) => {
+  const updateCategory = (updatedCategory: Category): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -272,11 +431,15 @@ export function ExpenseProvider({ children }) {
         ),
       };
     });
+
+    return true;
   };
 
-  const deleteCategory = (id) => {
+  const deleteCategory = (id: ID): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -285,12 +448,16 @@ export function ExpenseProvider({ children }) {
         ),
       };
     });
+
+    return true;
   };
 
   // Wallets
-  const addWallet = (newWallet) => {
+  const addWallet = (newWallet: NewWallet): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -299,17 +466,20 @@ export function ExpenseProvider({ children }) {
           {
             ...newWallet,
             id: Date.now(),
-            initialBalance:
-              Number(newWallet.initialBalance) || 0,
+            initialBalance: Number(newWallet.initialBalance) || 0,
           },
         ],
       };
     });
+
+    return true;
   };
 
-  const updateWallet = (updatedWallet) => {
+  const updateWallet = (updatedWallet: Wallet): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -324,9 +494,13 @@ export function ExpenseProvider({ children }) {
         ),
       };
     });
+
+    return true;
   };
 
-  const deleteWallet = (id) => {
+  const deleteWallet = (id: ID): boolean => {
+    if (!canModifyData()) return false;
+
     const hasTransactions = activeData.transactions.some(
       (transaction) =>
         Number(transaction.walletId) === Number(id)
@@ -348,7 +522,7 @@ export function ExpenseProvider({ children }) {
     }
 
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -362,7 +536,11 @@ export function ExpenseProvider({ children }) {
   };
 
   // Transfers
-  const addTransfer = (transfer) => {
+  const addTransfer = (
+    transfer: Omit<Transfer, "id">
+  ): boolean => {
+    if (!canModifyData()) return false;
+
     const fromWalletId = Number(transfer.fromWalletId);
     const toWalletId = Number(transfer.toWalletId);
     const amount = Number(transfer.amount);
@@ -388,7 +566,7 @@ export function ExpenseProvider({ children }) {
     }
 
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -408,9 +586,11 @@ export function ExpenseProvider({ children }) {
     return true;
   };
 
-  const deleteTransfer = (id) => {
+  const deleteTransfer = (id: ID): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -419,10 +599,12 @@ export function ExpenseProvider({ children }) {
         ),
       };
     });
+
+    return true;
   };
 
   // Wallet Balance
-  const getWalletBalance = (walletId) => {
+  const getWalletBalance = (walletId: ID): number => {
     const selectedWalletId = Number(walletId);
 
     const wallet = activeData.wallets.find(
@@ -475,17 +657,16 @@ export function ExpenseProvider({ children }) {
 
     return (
       Number(wallet.initialBalance || 0) +
-      income -
-      expenses -
-      outgoing +
-      incoming
+      income - expenses - outgoing + incoming
     );
   };
 
   // Reminders
-  const addReminder = (newReminder) => {
+  const addReminder = (newReminder: NewReminder): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -495,11 +676,15 @@ export function ExpenseProvider({ children }) {
         ],
       };
     });
+
+    return true;
   };
 
-  const deleteReminder = (id) => {
+  const deleteReminder = (id: ID): boolean => {
+    if (!canModifyData()) return false;
+
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -508,15 +693,19 @@ export function ExpenseProvider({ children }) {
         ),
       };
     });
+
+    return true;
   };
 
   // Mark reminder as paid
-  const markReminderPaid = (id) => {
+  const markReminderPaid = (id: ID): boolean => {
+    if (!canModifyData()) return false;
+
     const reminder = activeData.reminders.find(
       (item) => item.id === id
     );
 
-    if (!reminder) return;
+    if (!reminder) return false;
 
     const selectedWalletId = Number(reminder.walletId);
 
@@ -526,14 +715,14 @@ export function ExpenseProvider({ children }) {
 
     if (!walletExists) {
       alert("The selected wallet could not be found.");
-      return;
+      return false;
     }
 
     const amount = Number(reminder.amount);
 
     if (!Number.isFinite(amount) || amount <= 0) {
       alert("Please check the reminder amount.");
-      return;
+      return false;
     }
 
     const today = new Date();
@@ -544,7 +733,7 @@ export function ExpenseProvider({ children }) {
       String(today.getDate()).padStart(2, "0"),
     ].join("-");
 
-    const newTransaction = {
+    const newTransaction: Transaction = {
       id: Date.now(),
       title: reminder.title,
       amount,
@@ -555,7 +744,7 @@ export function ExpenseProvider({ children }) {
     };
 
     setData((prev) => {
-      if (prev.userId !== user?.id) return prev;
+      if (prev.userId !== currentUserId) return prev;
 
       return {
         ...prev,
@@ -592,6 +781,8 @@ export function ExpenseProvider({ children }) {
         }),
       };
     });
+
+    return true;
   };
 
   // Summary
@@ -612,41 +803,41 @@ export function ExpenseProvider({ children }) {
   const totalBalance = totalIncome - totalExpenses;
   const savings = totalBalance;
 
-  return (
-    <ExpenseContext.Provider
-      value={{
-        transactions: activeData.transactions,
-        addTransaction,
-        deleteTransaction,
-        updateTransaction,
+  const contextValue: ExpenseContextType = {
+    transactions: activeData.transactions,
+    addTransaction,
+    deleteTransaction,
+    updateTransaction,
 
-        categories: activeData.categories,
-        addCategory,
-        updateCategory,
-        deleteCategory,
+    categories: activeData.categories,
+    addCategory,
+    updateCategory,
+    deleteCategory,
 
-        wallets: activeData.wallets,
-        addWallet,
-        updateWallet,
-        deleteWallet,
-        getWalletBalance,
+    wallets: activeData.wallets,
+    addWallet,
+    updateWallet,
+    deleteWallet,
+    getWalletBalance,
 
-        transfers: activeData.transfers,
-        addTransfer,
-        deleteTransfer,
+    transfers: activeData.transfers,
+    addTransfer,
+    deleteTransfer,
 
-        reminders: activeData.reminders,
-        addReminder,
-        deleteReminder,
-        markReminderPaid,
+    reminders: activeData.reminders,
+    addReminder,
+    deleteReminder,
+    markReminderPaid,
 
-        totalIncome,
-        totalExpenses,
-        totalBalance,
-        savings,
-      }}
-    >
-      {children}
-    </ExpenseContext.Provider>
+    totalIncome,
+    totalExpenses,
+    totalBalance,
+    savings,
+  };
+
+  return createElement(
+    ExpenseContext.Provider,
+    { value: contextValue },
+    children
   );
 }

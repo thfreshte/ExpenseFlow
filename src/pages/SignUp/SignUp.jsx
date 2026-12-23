@@ -29,6 +29,7 @@ function SignUp() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   if (!auth || typeof auth.signUp !== "function") {
     return (
@@ -40,7 +41,7 @@ function SignUp() {
 
   const { signUp } = auth;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -49,12 +50,18 @@ function SignUp() {
       return;
     }
 
-    const success = signUp(name, email, password);
+    setIsLoading(true);
 
-    if (success) {
+    try {
+      await signUp(name, email, password);
+
       navigate("/", { replace: true });
-    } else {
-      setError("This email is already registered!");
+    } catch (error) {
+      setError(
+        error.message || "Registration failed. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -161,8 +168,12 @@ function SignUp() {
             <p className="signup-error">{error}</p>
           )}
 
-          <button type="submit" className="signup-button">
-            Create Account
+          <button
+            type="submit"
+            className="signup-button"
+            disabled={isLoading}
+          >
+            {isLoading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 

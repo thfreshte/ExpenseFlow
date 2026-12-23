@@ -13,6 +13,8 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
 import { ExpenseContext } from "../../context/ExpenseContext";
+import { AuthContext } from "../../context/AuthContext";
+import LoginRequired from "../../components/LoginRequired/LoginRequired";
 
 function Transactions({ setEditingTransaction }) {
   const {
@@ -21,6 +23,10 @@ function Transactions({ setEditingTransaction }) {
     addTransaction,
     categories,
   } = useContext(ExpenseContext);
+
+  const { isAuthenticated } = useContext(AuthContext);
+
+  const [showLoginRequired, setShowLoginRequired] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("All");
@@ -35,29 +41,37 @@ function Transactions({ setEditingTransaction }) {
 
   const fileInputRef = useRef(null);
 
-  // Edit transaction
+  // Check login before performing an action
+  const requireLogin = (callback) => {
+    if (!isAuthenticated) {
+      setShowLoginRequired(true);
+      return;
+    }
+
+    callback();
+  };
+
   const handleEdit = (transaction) => {
-    if (!setEditingTransaction) return;
+    requireLogin(() => {
+      if (!setEditingTransaction) return;
 
-    setEditingTransaction(transaction);
+      setEditingTransaction(transaction);
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
     });
   };
 
-  // Convert transaction date to a comparable date
   const parseTransactionDate = (date) => {
     if (!date) return null;
 
-    // Format: YYYY-MM-DD
     if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       const [year, month, day] = date.split("-").map(Number);
       return new Date(year, month - 1, day).getTime();
     }
 
-    // Format: M/D/YYYY or MM/DD/YYYY
     if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date)) {
       const [month, day, year] = date.split("/").map(Number);
       return new Date(year, month - 1, day).getTime();
@@ -74,13 +88,12 @@ function Transactions({ setEditingTransaction }) {
         ).getTime();
   };
 
-  // Escape CSV values
   const escapeCSV = (value) => {
     const text = String(value ?? "");
     return `"${text.replace(/"/g, '""')}"`;
   };
 
-  // Export filtered transactions to CSV
+  // Export CSV
   const handleExportCSV = () => {
     if (sortedTransactions.length === 0) {
       alert("There are no transactions to export.");
@@ -96,7 +109,6 @@ function Transactions({ setEditingTransaction }) {
       "walletId",
     ];
 
-    // Export only filtered and sorted transactions
     const rows = sortedTransactions.map((transaction) =>
       headers
         .map((header) => escapeCSV(transaction[header]))
@@ -126,7 +138,7 @@ function Transactions({ setEditingTransaction }) {
     URL.revokeObjectURL(url);
   };
 
-  // Export filtered transactions to PDF
+  // Export PDF
   const handleExportPDF = () => {
     if (sortedTransactions.length === 0) {
       alert("There are no transactions to export.");
@@ -167,9 +179,7 @@ function Transactions({ setEditingTransaction }) {
 
     autoTable(doc, {
       startY: 58,
-      head: [
-        ["Title", "Category", "Date", "Type", "Amount"],
-      ],
+      head: [["Title", "Category", "Date", "Type", "Amount"]],
       body: tableRows,
       theme: "grid",
       headStyles: {
@@ -188,7 +198,7 @@ function Transactions({ setEditingTransaction }) {
     doc.save("ExpenseFlow-Transactions.pdf");
   };
 
-  // Parse CSV while supporting quoted values
+  // Parse CSV
   const parseCSV = (text) => {
     const rows = [];
     let row = [];
@@ -237,7 +247,7 @@ function Transactions({ setEditingTransaction }) {
     return rows;
   };
 
-  // Import transactions from CSV
+  // Import CSV
   const handleImportCSV = (event) => {
     const file = event.target.files[0];
 
@@ -348,15 +358,10 @@ function Transactions({ setEditingTransaction }) {
     reader.readAsText(file);
   };
 
-  // Filter categories based on selected type
   const filteredCategories = categories.filter((category) => {
-    return (
-      filterType === "All" ||
-      category.type === filterType
-    );
+    return filterType === "All" || category.type === filterType;
   });
 
-  // Filter transactions
   const filteredTransactions = transactions.filter((transaction) => {
     const searchValue = searchTerm.toLowerCase().trim();
 
@@ -400,21 +405,17 @@ function Transactions({ setEditingTransaction }) {
     );
   });
 
-  // Sort transactions
-  const sortedTransactions = [...filteredTransactions].sort(
-    (a, b) => {
-      const dateA = parseTransactionDate(a.date) ?? 0;
-      const dateB = parseTransactionDate(b.date) ?? 0;
+  const sortedTransactions = [...filteredTransactions].sort((a, b) => {
+    const dateA = parseTransactionDate(a.date) ?? 0;
+    const dateB = parseTransactionDate(b.date) ?? 0;
 
-      if (sortOrder === "newest") {
-        return dateB - dateA;
-      }
-
-      return dateA - dateB;
+    if (sortOrder === "newest") {
+      return dateB - dateA;
     }
-  );
 
-  // Pagination
+    return dateA - dateB;
+  });
+
   const totalPages = Math.ceil(
     sortedTransactions.length / itemsPerPage
   );
@@ -427,7 +428,6 @@ function Transactions({ setEditingTransaction }) {
     endIndex
   );
 
-  // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
   }, [
@@ -439,7 +439,6 @@ function Transactions({ setEditingTransaction }) {
     itemsPerPage,
   ]);
 
-  // Reset category filter if it no longer exists
   useEffect(() => {
     if (
       filterCategory !== "All" &&
@@ -451,28 +450,36 @@ function Transactions({ setEditingTransaction }) {
     }
   }, [categories, filterCategory]);
 
-  // Keep page valid after deleting a transaction
   useEffect(() => {
     if (totalPages > 0 && currentPage > totalPages) {
       setCurrentPage(totalPages);
     }
   }, [totalPages, currentPage]);
 
+  // Show login warning when a guest tries to edit, delete or import
+  if (showLoginRequired) {
+    return <LoginRequired />;
+  }
+
   return (
-    <div className="bg-surface p-6 rounded-xl border border-muted-blue/20 mt-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div className="w-full min-w-0 max-w-full overflow-hidden bg-surface p-3 sm:p-5 lg:p-6 rounded-xl border border-muted-blue/20 mt-6 sm:mt-8">
+
+      {/* Header */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
         <h2 className="text-lg font-semibold text-cream">
           Recent Transactions
         </h2>
 
-        {/* Import / Export Buttons */}
-        <div className="flex flex-wrap gap-3">
+        {/* Import / Export */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full xl:w-auto">
           <button
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-background border border-muted-blue/20 text-cream hover:border-coral transition"
+            onClick={() =>
+              requireLogin(() => fileInputRef.current?.click())
+            }
+            className="flex items-center justify-center gap-2 min-w-0 px-3 py-3 sm:py-2 rounded-lg bg-background border border-muted-blue/20 text-cream hover:border-coral transition text-sm"
           >
-            <Upload size={17} />
-            Import CSV
+            <Upload size={17} className="shrink-0" />
+            <span>Import CSV</span>
           </button>
 
           <input
@@ -485,25 +492,26 @@ function Transactions({ setEditingTransaction }) {
 
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-coral text-white hover:opacity-90 transition"
+            className="flex items-center justify-center gap-2 min-w-0 px-3 py-3 sm:py-2 rounded-lg bg-coral text-white hover:opacity-90 transition text-sm"
           >
-            <Download size={17} />
-            Export CSV
+            <Download size={17} className="shrink-0" />
+            <span>Export CSV</span>
           </button>
 
           <button
             onClick={handleExportPDF}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-background border border-muted-blue/20 text-cream hover:border-coral transition"
+            className="flex items-center justify-center gap-2 min-w-0 px-3 py-3 sm:py-2 rounded-lg bg-background border border-muted-blue/20 text-cream hover:border-coral transition text-sm"
           >
-            <FileText size={17} />
-            Export PDF
+            <FileText size={17} className="shrink-0" />
+            <span>Export PDF</span>
           </button>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-6">
-        <div className="relative">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 mb-6">
+
+        <div className="relative min-w-0">
           <Search
             size={18}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-blue"
@@ -514,7 +522,7 @@ function Transactions({ setEditingTransaction }) {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by title or amount..."
-            className="w-full bg-background border border-muted-blue/30 rounded-lg py-3 pl-10 pr-3 text-cream outline-none focus:border-coral"
+            className="w-full min-w-0 bg-background border border-muted-blue/30 rounded-lg py-3 pl-10 pr-3 text-cream text-sm outline-none focus:border-coral"
           />
         </div>
 
@@ -524,7 +532,7 @@ function Transactions({ setEditingTransaction }) {
             setFilterType(e.target.value);
             setFilterCategory("All");
           }}
-          className="bg-background border border-muted-blue/30 rounded-lg p-3 text-cream outline-none focus:border-coral"
+          className="w-full min-w-0 bg-background border border-muted-blue/30 rounded-lg p-3 text-cream text-sm outline-none focus:border-coral"
         >
           <option value="All">All Types</option>
           <option value="Income">Income</option>
@@ -534,7 +542,7 @@ function Transactions({ setEditingTransaction }) {
         <select
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
-          className="bg-background border border-muted-blue/30 rounded-lg p-3 text-cream outline-none focus:border-coral"
+          className="w-full min-w-0 bg-background border border-muted-blue/30 rounded-lg p-3 text-cream text-sm outline-none focus:border-coral"
         >
           <option value="All">All Categories</option>
 
@@ -548,14 +556,13 @@ function Transactions({ setEditingTransaction }) {
         <select
           value={sortOrder}
           onChange={(e) => setSortOrder(e.target.value)}
-          className="bg-background border border-muted-blue/30 rounded-lg p-3 text-cream outline-none focus:border-coral"
+          className="w-full min-w-0 bg-background border border-muted-blue/30 rounded-lg p-3 text-cream text-sm outline-none focus:border-coral"
         >
           <option value="newest">Newest First</option>
           <option value="oldest">Oldest First</option>
         </select>
 
-        {/* Start Date Filter */}
-        <div>
+        <div className="min-w-0">
           <label className="block text-sm text-muted-blue mb-2">
             From Date
           </label>
@@ -565,12 +572,11 @@ function Transactions({ setEditingTransaction }) {
             value={startDate}
             max={endDate || undefined}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full bg-background border border-muted-blue/30 rounded-lg p-3 text-cream outline-none focus:border-coral"
+            className="w-full min-w-0 bg-background border border-muted-blue/30 rounded-lg p-3 text-cream text-sm outline-none focus:border-coral"
           />
         </div>
 
-        {/* End Date Filter */}
-        <div>
+        <div className="min-w-0">
           <label className="block text-sm text-muted-blue mb-2">
             To Date
           </label>
@@ -580,7 +586,7 @@ function Transactions({ setEditingTransaction }) {
             value={endDate}
             min={startDate || undefined}
             onChange={(e) => setEndDate(e.target.value)}
-            className="w-full bg-background border border-muted-blue/30 rounded-lg p-3 text-cream outline-none focus:border-coral"
+            className="w-full min-w-0 bg-background border border-muted-blue/30 rounded-lg p-3 text-cream text-sm outline-none focus:border-coral"
           />
         </div>
       </div>
@@ -603,84 +609,105 @@ function Transactions({ setEditingTransaction }) {
       </div>
 
       {/* Transactions Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="text-muted-blue text-sm border-b border-muted-blue/20">
-              <th className="py-3">Title</th>
-              <th className="py-3">Category</th>
-              <th className="py-3">Date</th>
-              <th className="py-3">Type</th>
-              <th className="py-3">Amount</th>
-              <th className="py-3">Edit</th>
-              <th className="py-3">Delete</th>
-            </tr>
-          </thead>
+      <div className="w-full max-w-full min-w-0">
+        <p className="text-xs text-muted-blue mb-2 sm:hidden">
+          Swipe horizontally to view all transaction details.
+        </p>
 
-          <tbody>
-            {currentTransactions.length === 0 ? (
-              <tr>
-                <td
-                  colSpan="7"
-                  className="text-center py-8 text-muted-blue"
-                >
-                  No transactions found.
-                </td>
+        <div className="w-full overflow-x-auto overscroll-x-contain rounded-lg">
+          <table className="w-full min-w-[720px] lg:min-w-full text-left">
+            <thead>
+              <tr className="text-muted-blue text-sm border-b border-muted-blue/20">
+                <th className="py-3 px-3">Title</th>
+                <th className="py-3 px-3">Category</th>
+                <th className="py-3 px-3">Date</th>
+                <th className="py-3 px-3">Type</th>
+                <th className="py-3 px-3">Amount</th>
+                <th className="py-3 px-3">Edit</th>
+                <th className="py-3 px-3">Delete</th>
               </tr>
-            ) : (
-              currentTransactions.map((transaction) => (
-                <tr
-                  key={transaction.id}
-                  className="border-b border-muted-blue/10 text-cream"
-                >
-                  <td className="py-4">{transaction.title}</td>
-                  <td className="py-4">{transaction.category}</td>
-                  <td className="py-4">{transaction.date}</td>
+            </thead>
 
+            <tbody>
+              {currentTransactions.length === 0 ? (
+                <tr>
                   <td
-                    className={`py-4 ${
-                      transaction.type === "Income"
-                        ? "text-sage"
-                        : "text-coral"
-                    }`}
+                    colSpan="7"
+                    className="text-center py-8 text-muted-blue"
                   >
-                    {transaction.type}
-                  </td>
-
-                  <td className="py-4">
-                    ${Number(transaction.amount).toLocaleString("en-US")}
-                  </td>
-
-                  <td className="py-4">
-                    <button
-                      onClick={() => handleEdit(transaction)}
-                      disabled={!setEditingTransaction}
-                      className="text-muted-blue hover:text-cream transition disabled:opacity-30"
-                      title="Edit transaction"
-                    >
-                      <Pencil size={18} />
-                    </button>
-                  </td>
-
-                  <td className="py-4">
-                    <button
-                      onClick={() => deleteTransaction(transaction.id)}
-                      className="text-coral hover:text-red-400 transition"
-                      title="Delete transaction"
-                    >
-                      <Trash2 size={18} />
-                    </button>
+                    No transactions found.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                currentTransactions.map((transaction) => (
+                  <tr
+                    key={transaction.id}
+                    className="border-b border-muted-blue/10 text-cream text-sm"
+                  >
+                    <td className="py-4 px-3 max-w-[180px] break-words">
+                      {transaction.title}
+                    </td>
+
+                    <td className="py-4 px-3">
+                      {transaction.category}
+                    </td>
+
+                    <td className="py-4 px-3 whitespace-nowrap">
+                      {transaction.date}
+                    </td>
+
+                    <td
+                      className={`py-4 px-3 whitespace-nowrap ${
+                        transaction.type === "Income"
+                          ? "text-sage"
+                          : "text-coral"
+                      }`}
+                    >
+                      {transaction.type}
+                    </td>
+
+                    <td className="py-4 px-3 whitespace-nowrap">
+                      ${Number(transaction.amount).toLocaleString("en-US")}
+                    </td>
+
+                    <td className="py-4 px-3">
+                      <button
+                        onClick={() => handleEdit(transaction)}
+                        disabled={!setEditingTransaction}
+                        className="text-muted-blue hover:text-cream transition disabled:opacity-30 p-1"
+                        title="Edit transaction"
+                        aria-label="Edit transaction"
+                      >
+                        <Pencil size={18} />
+                      </button>
+                    </td>
+
+                    <td className="py-4 px-3">
+                      <button
+                        onClick={() =>
+                          requireLogin(() =>
+                            deleteTransaction(transaction.id)
+                          )
+                        }
+                        className="text-coral hover:text-red-400 transition p-1"
+                        title="Delete transaction"
+                        aria-label="Delete transaction"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Pagination */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mt-6">
+
+        <div className="flex items-center justify-between sm:justify-start gap-3">
           <span className="text-sm text-muted-blue">
             Rows per page:
           </span>
@@ -696,15 +723,16 @@ function Transactions({ setEditingTransaction }) {
           </select>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-blue">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end gap-2 sm:gap-3">
+
+          <span className="col-span-2 text-sm text-muted-blue text-center sm:text-left sm:col-span-1">
             Page {totalPages === 0 ? 0 : currentPage} of {totalPages}
           </span>
 
           <button
             onClick={() => setCurrentPage((prev) => prev - 1)}
             disabled={currentPage === 1}
-            className="px-4 py-2 rounded-lg bg-background text-cream disabled:opacity-30 hover:bg-muted-blue/20 transition"
+            className="w-full sm:w-auto px-3 sm:px-4 py-2 rounded-lg bg-background text-cream text-sm disabled:opacity-30 hover:bg-muted-blue/20 transition"
           >
             Previous
           </button>
@@ -712,7 +740,7 @@ function Transactions({ setEditingTransaction }) {
           <button
             onClick={() => setCurrentPage((prev) => prev + 1)}
             disabled={currentPage >= totalPages}
-            className="px-4 py-2 rounded-lg bg-coral text-white disabled:opacity-30 hover:opacity-90 transition"
+            className="w-full sm:w-auto px-3 sm:px-4 py-2 rounded-lg bg-coral text-white text-sm disabled:opacity-30 hover:opacity-90 transition"
           >
             Next
           </button>

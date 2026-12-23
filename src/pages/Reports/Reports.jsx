@@ -174,14 +174,16 @@ function Reports() {
   }, [filteredTransactions]);
 
   // Recent transactions
-  const recentTransactions = [...filteredTransactions]
-    .sort((a, b) => {
-      const dateA = parseTransactionDate(a.date)?.getTime() || 0;
-      const dateB = parseTransactionDate(b.date)?.getTime() || 0;
+  const recentTransactions = useMemo(() => {
+    return [...filteredTransactions]
+      .sort((a, b) => {
+        const dateA = parseTransactionDate(a.date)?.getTime() || 0;
+        const dateB = parseTransactionDate(b.date)?.getTime() || 0;
 
-      return dateB - dateA;
-    })
-    .slice(0, 5);
+        return dateB - dateA;
+      })
+      .slice(0, 5);
+  }, [filteredTransactions]);
 
   const summaryCards = [
     {
@@ -212,37 +214,43 @@ function Reports() {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen w-full bg-background flex overflow-x-hidden">
+
       <Sidebar />
 
-      <main className="flex-1 min-w-0 p-4 md:p-8">
+      <main className="flex-1 min-w-0 w-full p-3 sm:p-5 md:p-6 xl:p-8">
+
         <Header />
 
-        <div className="mt-8">
+        <div className="mt-6 sm:mt-8 min-w-0">
+
           {/* Page Title */}
-          <div className="flex items-center gap-3 mb-8">
+          <section className="flex items-center gap-3 mb-6 sm:mb-8">
+
             <ChartNoAxesCombined
               size={28}
-              className="text-coral"
+              className="text-coral shrink-0"
             />
 
-            <div>
-              <h1 className="text-2xl font-bold text-cream">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-cream">
                 Financial Reports
               </h1>
 
-              <p className="text-muted-blue text-sm mt-1">
+              <p className="text-muted-blue text-xs sm:text-sm mt-1">
                 Analyze your income and expenses
               </p>
             </div>
-          </div>
+
+          </section>
 
           {/* Date Filters */}
-          <div className="bg-surface p-5 rounded-xl border border-muted-blue/20 mb-6">
+          <section className="w-full min-w-0 bg-surface p-4 sm:p-5 rounded-xl border border-muted-blue/20 mb-6">
+
             <div className="flex items-center gap-2 mb-4">
               <CalendarDays
                 size={20}
-                className="text-coral"
+                className="text-coral shrink-0"
               />
 
               <h2 className="text-cream font-semibold">
@@ -251,7 +259,8 @@ function Reports() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
+
+              <div className="min-w-0">
                 <label className="block text-sm text-muted-blue mb-2">
                   Start Date
                 </label>
@@ -261,11 +270,11 @@ function Reports() {
                   value={startDate}
                   max={endDate || undefined}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full bg-background border border-muted-blue/30 rounded-lg p-3 text-cream outline-none focus:border-coral"
+                  className="w-full min-w-0 bg-background border border-muted-blue/30 rounded-lg p-3 text-cream outline-none focus:border-coral"
                 />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label className="block text-sm text-muted-blue mb-2">
                   End Date
                 </label>
@@ -275,9 +284,10 @@ function Reports() {
                   value={endDate}
                   min={startDate || undefined}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full bg-background border border-muted-blue/30 rounded-lg p-3 text-cream outline-none focus:border-coral"
+                  className="w-full min-w-0 bg-background border border-muted-blue/30 rounded-lg p-3 text-cream outline-none focus:border-coral"
                 />
               </div>
+
             </div>
 
             <button
@@ -289,169 +299,229 @@ function Reports() {
             >
               Clear Date Filter
             </button>
-          </div>
+          </section>
 
           {/* Summary Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+          <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5 mb-6 sm:mb-8">
+
             {summaryCards.map((card) => {
               const Icon = card.icon;
 
               return (
                 <div
                   key={card.title}
-                  className="bg-surface p-5 rounded-xl border border-muted-blue/20"
+                  className="min-w-0 w-full bg-surface p-4 sm:p-5 rounded-xl border border-muted-blue/20"
                 >
-                  <div className="flex items-center justify-between mb-4">
-                    <p className="text-muted-blue text-sm">
+
+                  <div className="flex items-center justify-between gap-3 mb-4">
+
+                    <p className="text-muted-blue text-xs sm:text-sm">
                       {card.title}
                     </p>
 
                     <Icon
                       size={22}
-                      className={card.color}
+                      className={`${card.color} shrink-0`}
                     />
+
                   </div>
 
-                  <h3 className={`text-2xl font-bold ${card.color}`}>
+                  <h3
+                    className={`text-xl sm:text-2xl font-bold break-words ${card.color}`}
+                  >
                     {card.isPercentage
                       ? card.amount
                       : formatMoney(card.amount)}
                   </h3>
+
                 </div>
               );
             })}
-          </div>
+
+          </section>
 
           {/* Charts */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
+          <section className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
+
             {/* Income vs Expenses */}
-            <div className="bg-surface p-5 rounded-xl border border-muted-blue/20">
-              <h2 className="text-cream font-semibold mb-6">
+            <div className="min-w-0 w-full overflow-hidden bg-surface p-4 sm:p-5 rounded-xl border border-muted-blue/20">
+
+              <h2 className="text-cream font-semibold mb-5">
                 Income vs Expenses
               </h2>
 
               {monthlyData.length === 0 ? (
-                <div className="h-72 flex items-center justify-center text-muted-blue">
+                <div className="h-64 sm:h-72 flex items-center justify-center text-muted-blue text-center text-sm">
                   No data available for this period.
                 </div>
               ) : (
-                <ResponsiveContainer width="100%" height={300}>
-                  <LineChart data={monthlyData}>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="#34445F"
-                    />
+                <div className="w-full min-w-0 h-[280px] sm:h-[320px]">
 
-                    <XAxis
-                      dataKey="month"
-                      stroke="#8A9BB8"
-                      tick={{ fontSize: 11 }}
-                    />
-
-                    <YAxis
-                      stroke="#8A9BB8"
-                      tick={{ fontSize: 11 }}
-                    />
-
-                    <Tooltip
-                      formatter={(value) => formatMoney(value)}
-                      contentStyle={{
-                        backgroundColor: "#14213D",
-                        border: "1px solid #34445F",
-                        borderRadius: "8px",
-                        color: "#F4EDE0",
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart
+                      data={monthlyData}
+                      margin={{
+                        top: 5,
+                        right: 8,
+                        left: -15,
+                        bottom: 10,
                       }}
-                    />
+                    >
 
-                    <Legend />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="#34445F"
+                      />
 
-                    <Line
-                      type="monotone"
-                      dataKey="income"
-                      name="Income"
-                      stroke="#8BC6A8"
-                      strokeWidth={3}
-                      dot={{ r: 4 }}
-                    />
+                      <XAxis
+                        dataKey="month"
+                        stroke="#8A9BB8"
+                        tick={{ fontSize: 10 }}
+                        interval="preserveStartEnd"
+                        minTickGap={15}
+                        height={35}
+                      />
 
-                    <Line
-                      type="monotone"
-                      dataKey="expenses"
-                      name="Expenses"
-                      stroke="#FF6B5B"
-                      strokeWidth={3}
-                      dot={{ r: 4 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                      <YAxis
+                        stroke="#8A9BB8"
+                        tick={{ fontSize: 10 }}
+                        width={55}
+                      />
+
+                      <Tooltip
+                        formatter={(value) => formatMoney(value)}
+                        contentStyle={{
+                          backgroundColor: "#14213D",
+                          border: "1px solid #34445F",
+                          borderRadius: "8px",
+                          color: "#F4EDE0",
+                          fontSize: "12px",
+                        }}
+                      />
+
+                      <Legend
+                        verticalAlign="bottom"
+                        align="center"
+                        wrapperStyle={{
+                          fontSize: "12px",
+                          paddingTop: "10px",
+                        }}
+                      />
+
+                      <Line
+                        type="monotone"
+                        dataKey="income"
+                        name="Income"
+                        stroke="#8BC6A8"
+                        strokeWidth={3}
+                        dot={{ r: 3 }}
+                        activeDot={{ r: 5 }}
+                      />
+
+                      <Line
+                        type="monotone"
+                        dataKey="expenses"
+                        name="Expenses"
+                        stroke="#FF6B5B"
+                        strokeWidth={3}
+                        dot={{ r: 3 }}
+                        activeDot={{ r: 5 }}
+                      />
+
+                    </LineChart>
+                  </ResponsiveContainer>
+
+                </div>
               )}
             </div>
 
             {/* Expenses by Category */}
-            <div className="bg-surface p-5 rounded-xl border border-muted-blue/20">
-              <h2 className="text-cream font-semibold mb-6">
+            <div className="min-w-0 w-full overflow-hidden bg-surface p-4 sm:p-5 rounded-xl border border-muted-blue/20">
+
+              <h2 className="text-cream font-semibold mb-5">
                 Expenses by Category
               </h2>
 
               {categoryData.length === 0 ? (
-                <div className="h-72 flex items-center justify-center text-muted-blue">
+                <div className="h-64 sm:h-72 flex items-center justify-center text-muted-blue text-center text-sm">
                   No expense data available.
                 </div>
               ) : (
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={categoryData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={100}
-                      innerRadius={55}
-                      paddingAngle={3}
-                      label={({ name, percent }) =>
-                        `${name} ${(percent * 100).toFixed(0)}%`
-                      }
-                    >
-                      {categoryData.map((entry, index) => (
-                        <Cell
-                          key={entry.name}
-                          fill={COLORS[index % COLORS.length]}
-                        />
-                      ))}
-                    </Pie>
+                <div className="w-full min-w-0 h-[280px] sm:h-[320px]">
 
-                    <Tooltip
-                      formatter={(value) => formatMoney(value)}
-                      contentStyle={{
-                        backgroundColor: "#14213D",
-                        border: "1px solid #34445F",
-                        borderRadius: "8px",
-                        color: "#F4EDE0",
-                      }}
-                    />
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
 
-                    <Legend />
-                  </PieChart>
-                </ResponsiveContainer>
+                      <Pie
+                        data={categoryData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="40%"
+                        outerRadius="52%"
+                        innerRadius="30%"
+                        paddingAngle={3}
+                        label={false}
+                      >
+                        {categoryData.map((entry, index) => (
+                          <Cell
+                            key={entry.name}
+                            fill={COLORS[index % COLORS.length]}
+                          />
+                        ))}
+                      </Pie>
+
+                      <Tooltip
+                        formatter={(value) => formatMoney(value)}
+                        contentStyle={{
+                          backgroundColor: "#14213D",
+                          border: "1px solid #34445F",
+                          borderRadius: "8px",
+                          color: "#F4EDE0",
+                          fontSize: "12px",
+                        }}
+                      />
+
+                      <Legend
+                        verticalAlign="bottom"
+                        align="center"
+                        wrapperStyle={{
+                          fontSize: "11px",
+                          paddingTop: "8px",
+                          lineHeight: "22px",
+                        }}
+                      />
+
+                    </PieChart>
+                  </ResponsiveContainer>
+
+                </div>
               )}
             </div>
-          </div>
+
+          </section>
 
           {/* Monthly Summary */}
-          <div className="bg-surface p-5 rounded-xl border border-muted-blue/20 mb-8">
+          <section className="w-full min-w-0 bg-surface p-4 sm:p-5 rounded-xl border border-muted-blue/20 mb-6 sm:mb-8">
+
             <h2 className="text-cream font-semibold mb-5">
               Monthly Summary
             </h2>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
+            <p className="text-xs text-muted-blue mb-2 sm:hidden">
+              Swipe horizontally to view all columns.
+            </p>
+
+            <div className="w-full overflow-x-auto overscroll-x-contain">
+
+              <table className="w-full min-w-[560px] text-left">
+
                 <thead>
                   <tr className="text-muted-blue text-sm border-b border-muted-blue/20">
-                    <th className="py-3">Month</th>
-                    <th className="py-3">Income</th>
-                    <th className="py-3">Expenses</th>
-                    <th className="py-3">Savings</th>
+                    <th className="py-3 px-3">Month</th>
+                    <th className="py-3 px-3">Income</th>
+                    <th className="py-3 px-3">Expenses</th>
+                    <th className="py-3 px-3">Savings</th>
                   </tr>
                 </thead>
 
@@ -473,22 +543,23 @@ function Reports() {
                       return (
                         <tr
                           key={month.month}
-                          className="border-b border-muted-blue/10 text-cream"
+                          className="border-b border-muted-blue/10 text-cream text-sm"
                         >
-                          <td className="py-4">
+
+                          <td className="py-4 px-3 whitespace-nowrap">
                             {month.month}
                           </td>
 
-                          <td className="py-4 text-sage">
+                          <td className="py-4 px-3 text-sage whitespace-nowrap">
                             {formatMoney(month.income)}
                           </td>
 
-                          <td className="py-4 text-coral">
+                          <td className="py-4 px-3 text-coral whitespace-nowrap">
                             {formatMoney(month.expenses)}
                           </td>
 
                           <td
-                            className={`py-4 ${
+                            className={`py-4 px-3 whitespace-nowrap ${
                               monthlySavings >= 0
                                 ? "text-sage"
                                 : "text-coral"
@@ -496,30 +567,39 @@ function Reports() {
                           >
                             {formatMoney(monthlySavings)}
                           </td>
+
                         </tr>
                       );
                     })
                   )}
                 </tbody>
+
               </table>
             </div>
-          </div>
+          </section>
 
           {/* Recent Transactions */}
-          <div className="bg-surface p-5 rounded-xl border border-muted-blue/20">
+          <section className="w-full min-w-0 bg-surface p-4 sm:p-5 rounded-xl border border-muted-blue/20">
+
             <h2 className="text-cream font-semibold mb-5">
               Recent Transactions
             </h2>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
+            <p className="text-xs text-muted-blue mb-2 sm:hidden">
+              Swipe horizontally to view all columns.
+            </p>
+
+            <div className="w-full overflow-x-auto overscroll-x-contain">
+
+              <table className="w-full min-w-[680px] text-left">
+
                 <thead>
                   <tr className="text-muted-blue text-sm border-b border-muted-blue/20">
-                    <th className="py-3">Title</th>
-                    <th className="py-3">Category</th>
-                    <th className="py-3">Date</th>
-                    <th className="py-3">Type</th>
-                    <th className="py-3">Amount</th>
+                    <th className="py-3 px-3">Title</th>
+                    <th className="py-3 px-3">Category</th>
+                    <th className="py-3 px-3">Date</th>
+                    <th className="py-3 px-3">Type</th>
+                    <th className="py-3 px-3">Amount</th>
                   </tr>
                 </thead>
 
@@ -537,22 +617,23 @@ function Reports() {
                     recentTransactions.map((transaction) => (
                       <tr
                         key={transaction.id}
-                        className="border-b border-muted-blue/10 text-cream"
+                        className="border-b border-muted-blue/10 text-cream text-sm"
                       >
-                        <td className="py-4">
+
+                        <td className="py-4 px-3 max-w-[180px] break-words">
                           {transaction.title}
                         </td>
 
-                        <td className="py-4">
+                        <td className="py-4 px-3">
                           {transaction.category}
                         </td>
 
-                        <td className="py-4">
+                        <td className="py-4 px-3 whitespace-nowrap">
                           {transaction.date}
                         </td>
 
                         <td
-                          className={`py-4 ${
+                          className={`py-4 px-3 whitespace-nowrap ${
                             transaction.type === "Income"
                               ? "text-sage"
                               : "text-coral"
@@ -561,16 +642,19 @@ function Reports() {
                           {transaction.type}
                         </td>
 
-                        <td className="py-4">
+                        <td className="py-4 px-3 whitespace-nowrap">
                           {formatMoney(transaction.amount)}
                         </td>
+
                       </tr>
                     ))
                   )}
                 </tbody>
+
               </table>
             </div>
-          </div>
+          </section>
+
         </div>
       </main>
     </div>
