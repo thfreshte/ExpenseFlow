@@ -1,10 +1,12 @@
-
 import { useContext } from "react";
-import { useNavigate, Link, useLocation } from "react-router-dom";
+import {
+  useNavigate,
+  Link,
+  useLocation,
+} from "react-router-dom";
 import { useDispatch } from "react-redux";
 
 import {
-  Bell,
   LogOut,
   Menu,
 } from "lucide-react";
@@ -12,10 +14,13 @@ import {
 import { AuthContext } from "../../context/AuthContext";
 import { setSidebarOpen } from "../../redux/slices/uiSlice";
 
+import NotificationCenter from "../NotificationCenter/NotificationCenter";
+
 import profileImage from "../../assets/profile.jpg";
 
 function Header() {
-  const { user, signOut, isAuthenticated } = useContext(AuthContext);
+  const { user, signOut, isAuthenticated } =
+    useContext(AuthContext);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -25,35 +30,49 @@ function Header() {
   const pageInfo = {
     "/": {
       title: "Dashboard",
-      description: "Welcome! Here's your financial overview.",
+      description:
+        "Welcome! Here's your financial overview.",
     },
+
     "/transactions": {
       title: "Transactions",
-      description: "Manage your income and expenses.",
+      description:
+        "Manage your income and expenses.",
     },
+
     "/wallets": {
       title: "Wallets",
-      description: "Manage your financial accounts.",
+      description:
+        "Manage your financial accounts.",
     },
+
     "/reminders": {
       title: "Payment Reminders",
-      description: "Manage your recurring payments.",
+      description:
+        "Manage your recurring payments.",
     },
+
     "/categories": {
       title: "Categories",
-      description: "Organize your transactions.",
+      description:
+        "Organize your transactions.",
     },
+
     "/reports": {
       title: "Reports",
-      description: "Track your financial performance.",
+      description:
+        "Track your financial performance.",
     },
+
     "/settings": {
       title: "Settings",
-      description: "Customize your ExpenseFlow experience.",
+      description:
+        "Customize your ExpenseFlow experience.",
     },
   };
 
-  const currentPage = pageInfo[location.pathname] || pageInfo["/"];
+  const currentPage =
+    pageInfo[location.pathname] || pageInfo["/"];
 
   const handleSignOut = () => {
     signOut();
@@ -68,7 +87,9 @@ function Header() {
 
         <button
           type="button"
-          onClick={() => dispatch(setSidebarOpen(true))}
+          onClick={() =>
+            dispatch(setSidebarOpen(true))
+          }
           className="md:hidden p-2 rounded-lg bg-surface text-cream hover:bg-coral transition shrink-0"
           aria-label="Open menu"
         >
@@ -76,6 +97,7 @@ function Header() {
         </button>
 
         <div className="min-w-0">
+
           <h1 className="text-lg sm:text-2xl font-bold text-cream truncate">
             {currentPage.title}
           </h1>
@@ -83,6 +105,7 @@ function Header() {
           <p className="hidden sm:block text-sm text-muted-blue mt-1 truncate">
             {currentPage.description}
           </p>
+
         </div>
 
       </div>
@@ -90,18 +113,12 @@ function Header() {
       {/* Header Actions */}
       <div className="flex items-center gap-1 sm:gap-3 shrink-0">
 
-        {/* Notification Icon */}
-        <div
-          className="relative p-2 rounded-full bg-surface text-cream"
-          title="Notifications"
-        >
-          <Bell size={20} />
-
-          <span className="absolute top-1 right-1 w-2 h-2 bg-coral rounded-full"></span>
-        </div>
+        {/* Notification Center */}
+        <NotificationCenter />
 
         {isAuthenticated ? (
           <>
+
             {/* User Profile */}
             <div className="flex items-center gap-2">
 
@@ -112,6 +129,7 @@ function Header() {
               />
 
               <div className="hidden sm:block max-w-36">
+
                 <p className="text-sm font-semibold text-cream truncate">
                   {user?.name || user?.email}
                 </p>
@@ -119,6 +137,7 @@ function Header() {
                 <p className="text-xs text-muted-blue">
                   Personal Account
                 </p>
+
               </div>
 
             </div>
@@ -131,14 +150,18 @@ function Header() {
               title="Sign Out"
               aria-label="Sign Out"
             >
+
               <LogOut size={20} />
 
               <span className="hidden sm:inline text-sm">
                 Sign Out
               </span>
+
             </button>
+
           </>
         ) : (
+
           /* Guest Actions */
           <div className="flex items-center gap-2 sm:gap-3">
 
@@ -157,9 +180,11 @@ function Header() {
             </Link>
 
           </div>
+
         )}
 
       </div>
+
     </header>
   );
 }

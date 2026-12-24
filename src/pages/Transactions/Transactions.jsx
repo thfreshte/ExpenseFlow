@@ -27,40 +27,30 @@ function Transactions({ setEditingTransaction }) {
   const { isAuthenticated } = useContext(AuthContext);
 
   const [showLoginRequired, setShowLoginRequired] = useState(false);
-
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("All");
   const [filterCategory, setFilterCategory] = useState("All");
   const [sortOrder, setSortOrder] = useState("newest");
-
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
 
   const fileInputRef = useRef(null);
 
-  // Check login before performing an action
   const requireLogin = (callback) => {
     if (!isAuthenticated) {
       setShowLoginRequired(true);
       return;
     }
-
     callback();
   };
 
   const handleEdit = (transaction) => {
     requireLogin(() => {
       if (!setEditingTransaction) return;
-
       setEditingTransaction(transaction);
-
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   };
 
@@ -93,7 +83,6 @@ function Transactions({ setEditingTransaction }) {
     return `"${text.replace(/"/g, '""')}"`;
   };
 
-  // Export CSV
   const handleExportCSV = () => {
     if (sortedTransactions.length === 0) {
       alert("There are no transactions to export.");
@@ -110,20 +99,14 @@ function Transactions({ setEditingTransaction }) {
     ];
 
     const rows = sortedTransactions.map((transaction) =>
-      headers
-        .map((header) => escapeCSV(transaction[header]))
-        .join(",")
+      headers.map((header) => escapeCSV(transaction[header])).join(",")
     );
 
-    const csvContent = [
-      headers.join(","),
-      ...rows,
-    ].join("\n");
+    const csvContent = [headers.join(","), ...rows].join("\n");
 
-    const blob = new Blob(
-      ["\uFEFF" + csvContent],
-      { type: "text/csv;charset=utf-8;" }
-    );
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
 
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -138,7 +121,6 @@ function Transactions({ setEditingTransaction }) {
     URL.revokeObjectURL(url);
   };
 
-  // Export PDF
   const handleExportPDF = () => {
     if (sortedTransactions.length === 0) {
       alert("There are no transactions to export.");
@@ -198,7 +180,6 @@ function Transactions({ setEditingTransaction }) {
     doc.save("ExpenseFlow-Transactions.pdf");
   };
 
-  // Parse CSV
   const parseCSV = (text) => {
     const rows = [];
     let row = [];
@@ -221,9 +202,7 @@ function Transactions({ setEditingTransaction }) {
         (char === "\n" || char === "\r") &&
         !insideQuotes
       ) {
-        if (char === "\r" && nextChar === "\n") {
-          i++;
-        }
+        if (char === "\r" && nextChar === "\n") i++;
 
         row.push(value);
 
@@ -247,7 +226,6 @@ function Transactions({ setEditingTransaction }) {
     return rows;
   };
 
-  // Import CSV
   const handleImportCSV = (event) => {
     const file = event.target.files[0];
 
@@ -388,13 +366,11 @@ function Transactions({ setEditingTransaction }) {
 
     const matchesStartDate =
       !startTimestamp ||
-      (transactionDate !== null &&
-        transactionDate >= startTimestamp);
+      (transactionDate !== null && transactionDate >= startTimestamp);
 
     const matchesEndDate =
       !endTimestamp ||
-      (transactionDate !== null &&
-        transactionDate <= endTimestamp);
+      (transactionDate !== null && transactionDate <= endTimestamp);
 
     return (
       matchesSearch &&
@@ -409,16 +385,10 @@ function Transactions({ setEditingTransaction }) {
     const dateA = parseTransactionDate(a.date) ?? 0;
     const dateB = parseTransactionDate(b.date) ?? 0;
 
-    if (sortOrder === "newest") {
-      return dateB - dateA;
-    }
-
-    return dateA - dateB;
+    return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
   });
 
-  const totalPages = Math.ceil(
-    sortedTransactions.length / itemsPerPage
-  );
+  const totalPages = Math.ceil(sortedTransactions.length / itemsPerPage);
 
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
@@ -442,9 +412,7 @@ function Transactions({ setEditingTransaction }) {
   useEffect(() => {
     if (
       filterCategory !== "All" &&
-      !categories.some(
-        (category) => category.name === filterCategory
-      )
+      !categories.some((category) => category.name === filterCategory)
     ) {
       setFilterCategory("All");
     }
@@ -456,27 +424,24 @@ function Transactions({ setEditingTransaction }) {
     }
   }, [totalPages, currentPage]);
 
-  // Show login warning when a guest tries to edit, delete or import
   if (showLoginRequired) {
     return <LoginRequired />;
   }
 
   return (
     <div className="w-full min-w-0 max-w-full overflow-hidden bg-surface p-3 sm:p-5 lg:p-6 rounded-xl border border-muted-blue/20 mt-6 sm:mt-8">
-
       {/* Header */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
         <h2 className="text-lg font-semibold text-cream">
           Recent Transactions
         </h2>
 
-        {/* Import / Export */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full xl:w-auto">
           <button
             onClick={() =>
               requireLogin(() => fileInputRef.current?.click())
             }
-            className="flex items-center justify-center gap-2 min-w-0 px-3 py-3 sm:py-2 rounded-lg bg-background border border-muted-blue/20 text-cream hover:border-coral transition text-sm"
+            className="btn-effect flex items-center justify-center gap-2 min-w-0 px-3 py-3 sm:py-2 rounded-lg bg-background border border-muted-blue/20 text-cream hover:border-coral transition text-sm"
           >
             <Upload size={17} className="shrink-0" />
             <span>Import CSV</span>
@@ -492,7 +457,7 @@ function Transactions({ setEditingTransaction }) {
 
           <button
             onClick={handleExportCSV}
-            className="flex items-center justify-center gap-2 min-w-0 px-3 py-3 sm:py-2 rounded-lg bg-coral text-white hover:opacity-90 transition text-sm"
+            className="btn-effect flex items-center justify-center gap-2 min-w-0 px-3 py-3 sm:py-2 rounded-lg bg-coral text-white hover:opacity-90 transition text-sm"
           >
             <Download size={17} className="shrink-0" />
             <span>Export CSV</span>
@@ -500,7 +465,7 @@ function Transactions({ setEditingTransaction }) {
 
           <button
             onClick={handleExportPDF}
-            className="flex items-center justify-center gap-2 min-w-0 px-3 py-3 sm:py-2 rounded-lg bg-background border border-muted-blue/20 text-cream hover:border-coral transition text-sm"
+            className="btn-effect flex items-center justify-center gap-2 min-w-0 px-3 py-3 sm:py-2 rounded-lg bg-background border border-muted-blue/20 text-cream hover:border-coral transition text-sm"
           >
             <FileText size={17} className="shrink-0" />
             <span>Export PDF</span>
@@ -510,7 +475,6 @@ function Transactions({ setEditingTransaction }) {
 
       {/* Search and Filters */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 mb-6">
-
         <div className="relative min-w-0">
           <Search
             size={18}
@@ -545,7 +509,6 @@ function Transactions({ setEditingTransaction }) {
           className="w-full min-w-0 bg-background border border-muted-blue/30 rounded-lg p-3 text-cream text-sm outline-none focus:border-coral"
         >
           <option value="All">All Categories</option>
-
           {filteredCategories.map((category) => (
             <option key={category.id} value={category.name}>
               {category.name}
@@ -566,7 +529,6 @@ function Transactions({ setEditingTransaction }) {
           <label className="block text-sm text-muted-blue mb-2">
             From Date
           </label>
-
           <input
             type="date"
             value={startDate}
@@ -580,7 +542,6 @@ function Transactions({ setEditingTransaction }) {
           <label className="block text-sm text-muted-blue mb-2">
             To Date
           </label>
-
           <input
             type="date"
             value={endDate}
@@ -602,7 +563,7 @@ function Transactions({ setEditingTransaction }) {
             setEndDate("");
             setSortOrder("newest");
           }}
-          className="text-sm text-coral hover:underline"
+          className="btn-effect text-sm text-coral hover:underline"
         >
           Clear Filters
         </button>
@@ -631,10 +592,7 @@ function Transactions({ setEditingTransaction }) {
             <tbody>
               {currentTransactions.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan="7"
-                    className="text-center py-8 text-muted-blue"
-                  >
+                  <td colSpan="7" className="text-center py-8 text-muted-blue">
                     No transactions found.
                   </td>
                 </tr>
@@ -648,9 +606,7 @@ function Transactions({ setEditingTransaction }) {
                       {transaction.title}
                     </td>
 
-                    <td className="py-4 px-3">
-                      {transaction.category}
-                    </td>
+                    <td className="py-4 px-3">{transaction.category}</td>
 
                     <td className="py-4 px-3 whitespace-nowrap">
                       {transaction.date}
@@ -674,7 +630,7 @@ function Transactions({ setEditingTransaction }) {
                       <button
                         onClick={() => handleEdit(transaction)}
                         disabled={!setEditingTransaction}
-                        className="text-muted-blue hover:text-cream transition disabled:opacity-30 p-1"
+                        className="btn-effect text-muted-blue hover:text-cream transition disabled:opacity-30 p-1"
                         title="Edit transaction"
                         aria-label="Edit transaction"
                       >
@@ -689,7 +645,7 @@ function Transactions({ setEditingTransaction }) {
                             deleteTransaction(transaction.id)
                           )
                         }
-                        className="text-coral hover:text-red-400 transition p-1"
+                        className="btn-effect text-coral hover:text-red-400 transition p-1"
                         title="Delete transaction"
                         aria-label="Delete transaction"
                       >
@@ -706,11 +662,8 @@ function Transactions({ setEditingTransaction }) {
 
       {/* Pagination */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mt-6">
-
         <div className="flex items-center justify-between sm:justify-start gap-3">
-          <span className="text-sm text-muted-blue">
-            Rows per page:
-          </span>
+          <span className="text-sm text-muted-blue">Rows per page:</span>
 
           <select
             value={itemsPerPage}
@@ -724,7 +677,6 @@ function Transactions({ setEditingTransaction }) {
         </div>
 
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end gap-2 sm:gap-3">
-
           <span className="col-span-2 text-sm text-muted-blue text-center sm:text-left sm:col-span-1">
             Page {totalPages === 0 ? 0 : currentPage} of {totalPages}
           </span>
@@ -732,7 +684,7 @@ function Transactions({ setEditingTransaction }) {
           <button
             onClick={() => setCurrentPage((prev) => prev - 1)}
             disabled={currentPage === 1}
-            className="w-full sm:w-auto px-3 sm:px-4 py-2 rounded-lg bg-background text-cream text-sm disabled:opacity-30 hover:bg-muted-blue/20 transition"
+            className="btn-effect w-full sm:w-auto px-3 sm:px-4 py-2 rounded-lg bg-background text-cream text-sm disabled:opacity-30 hover:bg-muted-blue/20 transition"
           >
             Previous
           </button>
@@ -740,7 +692,7 @@ function Transactions({ setEditingTransaction }) {
           <button
             onClick={() => setCurrentPage((prev) => prev + 1)}
             disabled={currentPage >= totalPages}
-            className="w-full sm:w-auto px-3 sm:px-4 py-2 rounded-lg bg-coral text-white text-sm disabled:opacity-30 hover:opacity-90 transition"
+            className="btn-effect w-full sm:w-auto px-3 sm:px-4 py-2 rounded-lg bg-coral text-white text-sm disabled:opacity-30 hover:opacity-90 transition"
           >
             Next
           </button>

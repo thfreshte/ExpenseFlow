@@ -1,10 +1,10 @@
-
 function SummaryCard({ title, amount, icon, color, change }) {
   const Icon = icon;
 
   return (
-    <div className="flex items-center justify-between gap-3 min-w-0 w-full bg-surface p-4 sm:p-5 rounded-xl border border-muted-blue/20 hover:border-coral/50 transition duration-300">
-
+    <div
+      className="flex items-center justify-between gap-3 min-w-0 w-full bg-surface p-4 sm:p-5 rounded-xl border border-muted-blue/20 glow-hover"
+    >
       {/* Card Information */}
       <div className="min-w-0 flex-1">
         <p className="text-xs sm:text-sm text-muted-blue mb-3">
@@ -27,7 +27,6 @@ function SummaryCard({ title, amount, icon, color, change }) {
       >
         {Icon && <Icon size={24} />}
       </div>
-
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -131,7 +130,6 @@ function Wallets() {
     });
   };
 
-  // Login warning
   if (showLoginRequired) {
     return <LoginRequired />;
   }
@@ -141,12 +139,10 @@ function Wallets() {
       <Sidebar />
 
       <main className="flex-1 min-w-0 w-full p-3 sm:p-5 md:p-6 xl:p-8">
-
         <Header />
 
         {/* Page Header */}
         <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mt-6 sm:mt-8 mb-6 sm:mb-8">
-
           <div className="min-w-0">
             <div className="flex items-center gap-3 mb-2">
               <div className="p-3 bg-coral/10 rounded-xl shrink-0">
@@ -164,7 +160,6 @@ function Wallets() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full lg:w-auto">
-
             <button
               onClick={() => navigate("/")}
               className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-lg bg-surface border border-muted-blue/20 text-cream hover:bg-background transition"
@@ -185,14 +180,12 @@ function Wallets() {
               <Plus size={18} />
               Add Wallet
             </button>
-
           </div>
         </section>
 
         {/* Add / Edit Wallet Form */}
         {showForm && (
           <section className="w-full min-w-0 bg-surface border border-muted-blue/20 rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
-
             <div className="flex items-center justify-between gap-3 mb-5">
               <h2 className="text-lg font-semibold text-cream">
                 {editingWallet ? "Edit Wallet" : "Create New Wallet"}
@@ -211,7 +204,6 @@ function Wallets() {
               onSubmit={handleSubmit}
               className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-5"
             >
-
               <div className="min-w-0">
                 <label className="block text-sm text-muted-blue mb-2">
                   Wallet Name
@@ -260,7 +252,6 @@ function Wallets() {
               </div>
 
               <div className="md:col-span-2 2xl:col-span-3 flex flex-col sm:flex-row gap-3">
-
                 <button
                   type="submit"
                   className="w-full sm:w-auto px-5 py-3 rounded-lg bg-coral text-white hover:opacity-90 transition"
@@ -275,7 +266,6 @@ function Wallets() {
                 >
                   Cancel
                 </button>
-
               </div>
             </form>
           </section>
@@ -283,21 +273,17 @@ function Wallets() {
 
         {/* Wallet Cards */}
         <section className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-6 min-w-0">
-
           {wallets.map((wallet) => (
             <div
               key={wallet.id}
-              className="min-w-0 w-full bg-surface border border-muted-blue/20 rounded-xl p-4 sm:p-6"
+              className="min-w-0 w-full bg-surface border border-muted-blue/20 rounded-xl p-4 sm:p-6 glow-hover"
             >
-
               <div className="flex justify-between items-start gap-3 mb-6">
-
                 <div className="p-3 rounded-xl bg-coral/10 text-coral shrink-0">
                   {getWalletIcon(wallet.type)}
                 </div>
 
                 <div className="flex gap-2 shrink-0">
-
                   <button
                     onClick={() => handleEdit(wallet)}
                     className="p-2 rounded-lg text-muted-blue hover:bg-background hover:text-cream transition"
@@ -315,7 +301,6 @@ function Wallets() {
                   >
                     <Trash2 size={18} />
                   </button>
-
                 </div>
               </div>
 
@@ -334,10 +319,8 @@ function Wallets() {
               <p className="text-xl sm:text-2xl font-bold text-coral break-words">
                 {formatMoney(getWalletBalance(wallet.id))}
               </p>
-
             </div>
           ))}
-
         </section>
 
         {/* Empty State */}
@@ -364,7 +347,6 @@ function Wallets() {
         <section className="mt-6 sm:mt-8 min-w-0 w-full">
           <TransferHistory />
         </section>
-
       </main>
     </div>
   );

@@ -1,0 +1,153 @@
+/* Dashboard & Cards Glow Effect */
+
+.glow-hover {
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.glow-hover:hover {
+  border-color: #ff6b5b;
+  box-shadow:
+    0 0 18px rgba(255, 107, 91, 0.25),
+    inset 0 0 12px rgba(255, 107, 91, 0.08);
+}
+
+@media (hover: hover) {
+  .glow-hover:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* Sidebar Glow Effect */
+
+.sidebar-hover {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.sidebar-hover:not(.sidebar-active):hover {
+  background-color: var(--color-background);
+  color: #ff6b5b;
+  border-color: rgba(255, 107, 91, 0.6);
+  box-shadow:
+    0 0 18px rgba(255, 107, 91, 0.25),
+    inset 0 0 12px rgba(255, 107, 91, 0.08);
+}
+
+.sidebar-hover.sidebar-active {
+  background-color: #ff6b5b;
+  color: white;
+  border-color: #ff6b5b;
+  box-shadow: 0 0 16px rgba(255, 107, 91, 0.35);
+}
+
+.sidebar-hover.sidebar-active:hover {
+  box-shadow: 0 0 24px rgba(255, 107, 91, 0.55);
+}
+
+@media (hover: hover) and (min-width: 48rem) {
+  .sidebar-hover:hover {
+    transform: translateX(4px);
+  }
+}
+
+.sidebar-hover:active {
+  transform: scale(0.98);
+}
+
+.sidebar-hover:focus-visible {
+  outline: 2px solid #ff6b5b;
+  outline-offset: 2px;
+}
+
+/* Sidebar Icons */
+
+.sidebar-hover .sidebar-icon {
+  transition:
+    transform 0.3s ease,
+    filter 0.3s ease;
+}
+
+.sidebar-hover:hover .sidebar-icon {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 6px rgba(255, 107, 91, 0.8));
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-hover,
+  .sidebar-hover,
+  .sidebar-hover .sidebar-icon {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B1428;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #FF6B5B;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #E99587;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #FF6B5B #0B1428;
+}
+
+/* Button Effects */
+
+.btn-effect {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.btn-effect:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow: 0 6px 18px rgba(255, 107, 91, 0.3);
+}
+
+.btn-effect:active {
+  transform: translateY(0) scale(0.96);
+  box-shadow: 0 2px 8px rgba(255, 107, 91, 0.2);
+}
+
+.btn-effect:disabled {
+  transform: none;
+  box-shadow: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-effect {
+    transition: none;
+  }
+
+  .btn-effect:hover,
+  .btn-effect:active {
+    transform: none;
+  }
+}

@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 
@@ -37,12 +36,10 @@ function Sidebar() {
     { name: "Settings", path: "/settings", icon: Settings },
   ];
 
-  // Close sidebar
   const closeSidebar = () => {
     dispatch(setSidebarOpen(false));
   };
 
-  // Close sidebar only on mobile after navigation
   const handleNavigationClick = () => {
     if (window.innerWidth < 768) {
       closeSidebar();
@@ -51,7 +48,17 @@ function Sidebar() {
 
   return (
     <>
-      {/* Mobile overlay */}
+      {/* Reserve sidebar space on desktop */}
+      <div
+        aria-hidden="true"
+        className={`
+          hidden md:block shrink-0
+          transition-[width] duration-300 ease-in-out
+          ${isSidebarOpen ? "w-64" : "w-20"}
+        `}
+      />
+
+      {/* Mobile Overlay */}
       {isSidebarOpen && (
         <button
           type="button"
@@ -64,15 +71,15 @@ function Sidebar() {
       {/* Sidebar */}
       <aside
         className={`
-          fixed md:sticky
-          top-0 left-0 z-50
-          h-screen min-h-screen
+          fixed top-0 left-0 z-50
+          h-screen h-dvh
           shrink-0
           overflow-y-auto overscroll-contain
           bg-surface
           border-r border-muted-blue/20
           flex flex-col
-          transition-all duration-300 ease-in-out
+          transition-[width,padding,transform]
+          duration-300 ease-in-out
 
           ${
             isSidebarOpen
@@ -84,11 +91,14 @@ function Sidebar() {
         {/* Logo and Toggle */}
         <div className="mb-10">
           <div
-            className={`flex items-center ${
-              isSidebarOpen
-                ? "justify-between"
-                : "justify-center"
-            } px-2`}
+            className={`
+              flex items-center px-2
+              ${
+                isSidebarOpen
+                  ? "justify-between"
+                  : "justify-center"
+              }
+            `}
           >
             {isSidebarOpen && (
               <h1 className="text-xl sm:text-2xl font-bold text-coral whitespace-nowrap">
@@ -153,18 +163,25 @@ function Sidebar() {
                 onClick={handleNavigationClick}
                 title={!isSidebarOpen ? item.name : ""}
                 className={({ isActive }) =>
-                  `flex items-center shrink-0 ${
-                    isSidebarOpen
-                      ? "gap-3 px-4"
-                      : "justify-center px-2"
-                  } py-3 rounded-lg transition ${
-                    isActive
-                      ? "bg-coral text-white"
-                      : "text-muted-blue hover:bg-background hover:text-cream"
-                  }`
+                  `flex items-center shrink-0
+                   ${
+                     isSidebarOpen
+                       ? "gap-3 px-4"
+                       : "justify-center px-2"
+                   }
+                   py-3 rounded-xl border border-transparent
+                   sidebar-hover
+                   ${
+                     isActive
+                       ? "sidebar-active"
+                       : "text-muted-blue"
+                   }`
                 }
               >
-                <Icon size={20} className="shrink-0" />
+                <Icon
+                  size={20}
+                  className="shrink-0 sidebar-icon"
+                />
 
                 {isSidebarOpen && (
                   <span className="text-sm font-medium whitespace-nowrap">
